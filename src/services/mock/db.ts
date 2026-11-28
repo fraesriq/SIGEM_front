@@ -92,22 +92,22 @@ export const clientes: Cliente[] = [
   { id: 3, razonSocial: 'Casino Escuela', rut: '65.100.200-3' },
 ];
 export const cotizaciones: Cotizacion[] = [
-  { id: 1, numero: 'C-031', cliente: 'Almacén Don Pepe', vigenciaHasta: '2026-11-20', total: 184500, estado: 'PENDIENTE' },
-  { id: 2, numero: 'C-030', cliente: 'Casino Escuela', vigenciaHasta: '2026-11-10', total: 420000, estado: 'CONVERTIDA' },
-  { id: 3, numero: 'C-029', cliente: 'Panadería Sol', vigenciaHasta: '2026-11-01', total: 96000, estado: 'VENCIDA' },
+  { id: 1, numero: 'C-031', cliente: 'Almacén Don Pepe', rut: '76.123.456-7', vigenciaHasta: '2026-11-20', total: 184500, estado: 'PENDIENTE', lineas: [{ producto: 'Leche entera 1L', cantidad: 100, precio: 1090 }, { producto: 'Arroz grado 1 1kg', cantidad: 50, precio: 1490 }] },
+  { id: 2, numero: 'C-030', cliente: 'Casino Escuela', rut: '65.100.200-3', vigenciaHasta: '2026-11-10', total: 420000, estado: 'CONVERTIDA', lineas: [{ producto: 'Aceite maravilla 900ml', cantidad: 100, precio: 2590 }] },
+  { id: 3, numero: 'C-029', cliente: 'Panadería Sol', rut: '77.555.222-1', vigenciaHasta: '2026-11-01', total: 96000, estado: 'VENCIDA', lineas: [{ producto: 'Fideos espagueti 400g', cantidad: 100, precio: 890 }] },
 ];
 export const porCobrar: CuentaPorCobrar[] = [
-  { id: 1, cliente: 'Almacén Don Pepe', venta: 'V-1021', vence: '2026-11-10', saldo: 96000, vencida: true, estado: 'PENDIENTE' },
-  { id: 2, cliente: 'Panadería Sol', venta: 'V-1034', vence: '2026-11-20', saldo: 45500, vencida: false, estado: 'PARCIAL' },
-  { id: 3, cliente: 'Casino Escuela', venta: 'V-1040', vence: '2026-12-05', saldo: 210000, vencida: false, estado: 'PENDIENTE' },
+  { id: 1, cliente: 'Almacén Don Pepe', venta: 'V-1021', vence: '2026-11-10', saldo: 96000, vencida: true, estado: 'PENDIENTE', rut: '76.123.456-7', lineas: [{ producto: 'Leche entera 1L', cantidad: 20, precio: 1090 }, { producto: 'Arroz grado 1 1kg', cantidad: 10, precio: 1490 }] },
+  { id: 2, cliente: 'Panadería Sol', venta: 'V-1034', vence: '2026-11-20', saldo: 45500, vencida: false, estado: 'PARCIAL', rut: '77.555.222-1', lineas: [{ producto: 'Aceite maravilla 900ml', cantidad: 10, precio: 2590 }, { producto: 'Fideos espagueti 400g', cantidad: 10, precio: 890 }] },
+  { id: 3, cliente: 'Casino Escuela', venta: 'V-1040', vence: '2026-12-05', saldo: 210000, vencida: false, estado: 'PENDIENTE', rut: '65.100.200-3', lineas: [{ producto: 'Bebida cola 2L', cantidad: 20, precio: 2290 }, { producto: 'Detergente 3L', cantidad: 10, precio: 6990 }] },
 ];
 
 // ---------- Compras ----------
 export const ordenes: OrdenCompra[] = [
-  { id: 4, numero: 'OC-0047', proveedor: 'Lácteos del Sur', fecha: '2026-11-15', estado: 'BORRADOR', total: 98000 },
-  { id: 3, numero: 'OC-0046', proveedor: 'Lácteos del Sur', fecha: '2026-11-12', estado: 'EMITIDA', total: 186300 },
-  { id: 2, numero: 'OC-0045', proveedor: 'Distribuidora Andina', fecha: '2026-11-08', estado: 'RECIBIDA_PARCIAL', total: 412000 },
-  { id: 1, numero: 'OC-0044', proveedor: 'Bebidas Pacífico', fecha: '2026-11-02', estado: 'RECIBIDA', total: 520000 },
+  { id: 4, numero: 'OC-0047', proveedor: 'Lácteos del Sur', fecha: '2026-11-15', estado: 'BORRADOR', total: 98000, rut: '76.555.123-4', lineas: [{ producto: 'Leche entera 1L', cantidad: 100, precio: 780 }] },
+  { id: 3, numero: 'OC-0046', proveedor: 'Lácteos del Sur', fecha: '2026-11-12', estado: 'EMITIDA', total: 186300, rut: '76.555.123-4', lineas: [{ producto: 'Leche entera 1L', cantidad: 150, precio: 780 }, { producto: 'Yogurt batido 150g', cantidad: 250, precio: 320 }] },
+  { id: 2, numero: 'OC-0045', proveedor: 'Distribuidora Andina', fecha: '2026-11-08', estado: 'RECIBIDA_PARCIAL', total: 412000, rut: '77.123.456-0', lineas: [{ producto: 'Arroz grado 1 1kg', cantidad: 200, precio: 1050 }, { producto: 'Aceite maravilla 900ml', cantidad: 80, precio: 1900 }] },
+  { id: 1, numero: 'OC-0044', proveedor: 'Bebidas Pacífico', fecha: '2026-11-02', estado: 'RECIBIDA', total: 520000, rut: '78.111.222-3', lineas: [{ producto: 'Bebida cola 2L', cantidad: 325, precio: 1600 }] },
 ];
 export const recepcionPendiente: RecepcionPendiente = {
   ordenCompraId: 2, numero: 'OC-0045', proveedor: 'Distribuidora Andina',

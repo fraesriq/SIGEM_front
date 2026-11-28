@@ -13,6 +13,8 @@ export interface Cotizacion {
   vigenciaHasta: string;
   total: number;
   estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'VENCIDA' | 'CONVERTIDA';
+  rut?: string;
+  lineas?: { producto: string; cantidad: number; precio: number }[];
 }
 export interface CuentaPorCobrar {
   id: number;
@@ -22,4 +24,6 @@ export interface CuentaPorCobrar {
   saldo: number;
   vencida: boolean;
   estado: 'PENDIENTE' | 'PARCIAL' | 'COBRADA' | 'ANULADA';
+  lineas?: { producto: string; cantidad: number; precio: number }[];
+  rut?: string;
 }

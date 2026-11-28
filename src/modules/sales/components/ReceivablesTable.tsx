@@ -8,6 +8,7 @@ import { formatDate } from '../../../utils/formatDate';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { usePorCobrar } from '../hooks/useSales';
 import { salesService } from '../services/sales.service';
+import { downloadSaleReceipt } from '../../../utils/pdf/saleReceiptPdf';
 
 export default function ReceivablesTable() {
   const { can } = useAuth();
@@ -25,7 +26,10 @@ export default function ReceivablesTable() {
       { header: 'Vence', cell: (c) => formatDate(c.vence) },
       { header: 'Saldo', cell: (c) => formatCLP(c.saldo) },
       { header: 'Estado', cell: (c) => <StatusBadge value={c.vencida ? 'VENCIDA' : c.estado} /> },
-      { header: '', cell: (c) => can('ventas:editar') ? <Button size="sm" onClick={() => cobrar.mutate(c.id)}>Registrar cobro</Button> : null },
+      { header: '', cell: (c) => <>
+        {c.lineas && <Button size="sm" variant="outline-danger" className="me-2" onClick={() => downloadSaleReceipt({ numero: c.venta, cliente: c.cliente, rut: c.rut, lineas: c.lineas! })}><i className="bi bi-file-earmark-pdf me-1" />PDF</Button>}
+        {can('ventas:editar') && <Button size="sm" onClick={() => cobrar.mutate(c.id)}>Registrar cobro</Button>}
+      </> },
     ]} />
   );
 }

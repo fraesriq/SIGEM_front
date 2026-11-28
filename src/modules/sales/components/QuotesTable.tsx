@@ -8,6 +8,7 @@ import { formatDate } from '../../../utils/formatDate';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useCotizaciones } from '../hooks/useSales';
 import { salesService } from '../services/sales.service';
+import { downloadQuotePdf } from '../../../utils/pdf/quotePdf';
 
 export default function QuotesTable() {
   const { can } = useAuth();
@@ -25,8 +26,10 @@ export default function QuotesTable() {
       { header: 'Vigencia', cell: (c) => formatDate(c.vigenciaHasta) },
       { header: 'Total', cell: (c) => formatCLP(c.total) },
       { header: 'Estado', cell: (c) => <StatusBadge value={c.estado} /> },
-      { header: '', cell: (c) => c.estado === 'PENDIENTE' && can('ventas:crear')
-        ? <Button size="sm" onClick={() => convertir.mutate(c.id)}>Convertir en venta</Button> : null },
+      { header: '', cell: (c) => <>
+        <Button size="sm" variant="outline-danger" className="me-2" onClick={() => downloadQuotePdf(c)}><i className="bi bi-file-earmark-pdf me-1" />PDF</Button>
+        {c.estado === 'PENDIENTE' && can('ventas:crear') && <Button size="sm" onClick={() => convertir.mutate(c.id)}>Convertir en venta</Button>}
+      </> },
     ]} />
   );
 }

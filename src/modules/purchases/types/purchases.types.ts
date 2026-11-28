@@ -5,6 +5,8 @@ export interface OrdenCompra {
   fecha: string;
   estado: 'BORRADOR' | 'EMITIDA' | 'RECIBIDA_PARCIAL' | 'RECIBIDA' | 'ANULADA';
   total: number;
+  rut?: string;
+  lineas?: { producto: string; cantidad: number; precio: number }[];
 }
 export interface LineaRecepcion {
   productoId: number;
