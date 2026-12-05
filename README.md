@@ -30,7 +30,7 @@ El login devuelve `permisos: ["ventas:ver", "ventas:crear", ...]` (formato `modu
 - Los permisos de cada rol los entrega el backend en el login; el frontend no los define.
 
 ## Conectar con el backend
-1. En `.env`: `VITE_API_URL=http://localhost:3000/api/v1` (ajustar al servidor real).
+1. En `.env`: `VITE_API_URL=http://localhost:3000/api` (ver `.env.example`) (ajustar al servidor real).
 2. El backend implementa los endpoints de `docs/CONTRATO_API.md` devolviendo JSON con la forma de los `types/`.
 3. Habilitar CORS para `http://localhost:5173`.
 

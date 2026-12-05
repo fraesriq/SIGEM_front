@@ -13,19 +13,31 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Si el backend responde 401, AuthContext cierra la sesión.
+// El backend envuelve las respuestas en { success, data }: se desenvuelven aquí
+// para que los servicios reciban directamente `data`.
+// Si responde 401, AuthContext cierra la sesión.
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    const body = res.data as { success?: boolean; data?: unknown } | undefined;
+    if (body && typeof body === 'object' && !(body instanceof Blob) && body.success === true && 'data' in body) {
+      res.data = body.data;
+    }
+    return res;
+  },
   (err) => {
-    if (err.response?.status === 401) window.dispatchEvent(new Event('auth:logout'));
+    if (err.response?.status === 401 && !err.config?.url?.endsWith('/auth/login')) {
+      window.dispatchEvent(new Event('auth:logout'));
+    }
     return Promise.reject(err);
   },
 );
 
-/** Devuelve el campo `message` del backend; si no hay, un texto genérico. */
+/** Devuelve el mensaje de error del backend ({ error: { message } }); si no hay, un texto genérico. */
 export function getErrorMessage(e: unknown): string {
   if (axios.isAxiosError(e)) {
-    return (e.response?.data as { message?: string } | undefined)?.message ?? 'Error de comunicación con el servidor';
+    if (!e.response) return 'No se pudo conectar con el servidor';
+    const data = e.response.data as { message?: string; error?: { message?: string } } | undefined;
+    return data?.error?.message ?? data?.message ?? 'Error de comunicación con el servidor';
   }
   return e instanceof Error ? e.message : 'Error inesperado';
 }
