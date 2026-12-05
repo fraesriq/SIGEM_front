@@ -6,13 +6,18 @@ import StatusBadge from '../../../components/ui/StatusBadge';
 import { useToast } from '../../../context/ToastContext';
 import { formatCLP } from '../../../utils/formatCLP';
 import { useAuth } from '../../auth/hooks/useAuth';
+import { downloadBlob } from '../../../utils/downloadBlob';
+import { getErrorMessage } from '../../../services/api';
+import { documentsService } from '../services/documents.service';
 import { useConciliacion } from '../hooks/useDocuments';
 import type { RcvRegistro } from '../types/documents.types';
+
+const periodoActual = new Date().toISOString().slice(0, 7); // AAAA-MM del mes en curso
 
 export default function Reconciliation() {
   const { can } = useAuth();
   const toast = useToast();
-  const [periodo, setPeriodo] = useState('2026-10');
+  const [periodo, setPeriodo] = useState(periodoActual);
   const { data, isLoading } = useConciliacion(periodo);
   const [sel, setSel] = useState<RcvRegistro | null>(null);
   const r = data?.resumen;
@@ -36,7 +41,7 @@ export default function Reconciliation() {
         { header: 'Estado', cell: (x) => <StatusBadge value={x.estado} /> },
         { header: '', cell: (x) => x.detalle ? <Button size="sm" variant="outline-secondary" onClick={() => setSel(x)}>Ver detalle</Button> : null },
       ]} />
-      {can('documentos:ver') && <Button className="mt-3" onClick={() => toast('Exportando para el contador…', 'info')}><i className="bi bi-file-earmark-excel me-1" />Exportar para el contador</Button>}
+      {can('documentos:ver') && <Button className="mt-3" onClick={async () => { try { downloadBlob(await documentsService.exportarConciliacion(periodo), `conciliacion-${periodo}.xlsx`); } catch (e) { toast(getErrorMessage(e), 'danger'); } }}><i className="bi bi-file-earmark-excel me-1" />Exportar para el contador</Button>}
       <Modal show={!!sel} onHide={() => setSel(null)} centered>
         <Modal.Header closeButton><Modal.Title className="h6">Folio {sel?.folio} · {sel?.contraparte}</Modal.Title></Modal.Header>
         <Modal.Body>{sel?.detalle}</Modal.Body>

@@ -3,9 +3,19 @@ export interface PdfTableColumn { title: string; value: (row: Record<string, str
 const clean = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '?');
 const escapePdf = (value: string) => clean(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 
+/** Nombre de la empresa del usuario con sesión (lo guarda AuthContext en sessionStorage). */
+function empresaActual(): string {
+  try {
+    const u = JSON.parse(sessionStorage.getItem('sigem_user') ?? 'null') as { empresa?: string } | null;
+    return (u?.empresa ?? 'SIGEM-Pyme').toUpperCase();
+  } catch {
+    return 'SIGEM-Pyme';
+  }
+}
+
 export function createPdf(title: string, headers: string[], rows: string[][], filename: string, total?: number, notice = 'Documento interno. No es documento tributario.') {
   const enc = new TextEncoder();
-  const commands = ['BT /F1 16 Tf 48 790 Td (' + escapePdf('MINIMARKET DON LUCHO SpA') + ') Tj /F1 13 Tf 0 -24 Td (' + escapePdf(title) + ') Tj /F1 9 Tf 0 -18 Td (' + escapePdf(`Fecha: ${new Date().toLocaleDateString('es-CL')}`) + ') Tj'];
+  const commands = ['BT /F1 16 Tf 48 790 Td (' + escapePdf(empresaActual()) + ') Tj /F1 13 Tf 0 -24 Td (' + escapePdf(title) + ') Tj /F1 9 Tf 0 -18 Td (' + escapePdf(`Fecha: ${new Date().toLocaleDateString('es-CL')}`) + ') Tj'];
   let y = 716;
   const line = (text: string) => { commands.push(`1 0 0 1 48 ${y} Tm (${escapePdf(text.slice(0, 105))}) Tj`); y -= 16; };
   line(headers.join(' | ')); line('-'.repeat(95));

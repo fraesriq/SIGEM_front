@@ -9,11 +9,13 @@ import { getErrorMessage } from '../../../services/api';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { documentsService, type TipoImportacion } from '../services/documents.service';
 
+const periodoActual = new Date().toISOString().slice(0, 7); // AAAA-MM del mes en curso
+
 export default function ImportWizard() {
   const { can } = useAuth();
   const input = useRef<HTMLInputElement>(null);
   const [tipo, setTipo] = useState<TipoImportacion>('XML_DTE');
-  const [periodo, setPeriodo] = useState('2026-10');
+  const [periodo, setPeriodo] = useState(periodoActual);
   const importar = useMutation({ mutationFn: (f: File) => documentsService.importar(f, tipo, periodo) });
   const r = importar.data;
 

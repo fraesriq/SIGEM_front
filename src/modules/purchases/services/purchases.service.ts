@@ -1,17 +1,14 @@
-import { api, request } from '../../../services/api';
-import { ordenes, porPagar, recepcionPendiente } from '../../../services/mock/db';
+import { api } from '../../../services/api';
 import type { CuentaPorPagar, NuevaRecepcion, OrdenCompra, RecepcionPendiente } from '../types/purchases.types';
 
 export const purchasesService = {
-  getOrdenes: () => request(() => ordenes, () => api.get<OrdenCompra[]>('/ordenes-compra')),
+  getOrdenes: async () => (await api.get<OrdenCompra[]>('/ordenes-compra')).data,
   // GET /ordenes-compra/pendiente-recepcion -> la OC a recibir con sus líneas
-  getRecepcionPendiente: () =>
-    request(() => recepcionPendiente, () => api.get<RecepcionPendiente>('/ordenes-compra/pendiente-recepcion')),
+  getRecepcionPendiente: async () => (await api.get<RecepcionPendiente>('/ordenes-compra/pendiente-recepcion')).data,
   // POST /recepciones -> suma stock, crea kardex y actualiza lo recibido de la OC
-  confirmarRecepcion: (body: NuevaRecepcion) =>
-    request(() => ({ ok: true }), () => api.post<{ ok: boolean }>('/recepciones', body)),
-  getPorPagar: () => request(() => porPagar, () => api.get<CuentaPorPagar[]>('/cuentas-por-pagar')),
-  // POST /cuentas-por-pagar/:id/pagos  { monto, medioPago }
-  registrarPago: (id: number, body: { monto: number; medioPago: string }) =>
-    request(() => ({ ok: true }), () => api.post<{ ok: boolean }>(`/cuentas-por-pagar/${id}/pagos`, body)),
+  confirmarRecepcion: async (body: NuevaRecepcion) => (await api.post<{ ok: boolean }>('/recepciones', body)).data,
+  getPorPagar: async () => (await api.get<CuentaPorPagar[]>('/cuentas-por-pagar')).data,
+  // POST /cuentas-por-pagar/:id/pagos { monto, medioPago }
+  registrarPago: async (id: number, body: { monto: number; medioPago: string }) =>
+    (await api.post<{ ok: boolean }>(`/cuentas-por-pagar/${id}/pagos`, body)).data,
 };

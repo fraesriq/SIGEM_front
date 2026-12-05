@@ -21,8 +21,8 @@ export default function DashboardPage() {
       <PageHeader title="Panel" subtitle={`Resumen para el rol ${user?.rolNombre}`} />
       <Row className="g-3 mb-3">
         {can('ventas:ver') && [
-          col(<KpiCard label="Ventas de hoy" value={formatCLP(d.ventasHoy)} hint="+12% vs ayer" icon="bi-cash-coin" variant="success" />, 'v'),
-          col(<KpiCard label="Margen del mes" value={formatCLP(d.margenMes)} hint="27,4% sobre ventas" icon="bi-percent" />, 'm'),
+          col(<KpiCard label="Ventas de hoy" value={formatCLP(d.ventasHoy)} hint={d.ventasAyer ? `${d.ventasHoy >= d.ventasAyer ? '+' : ''}${Math.round(((d.ventasHoy - d.ventasAyer) / d.ventasAyer) * 100)}% vs ayer` : undefined} icon="bi-cash-coin" variant="success" />, 'v'),
+          col(<KpiCard label="Margen del mes" value={formatCLP(d.margenMes)} hint={d.margenPct !== undefined ? `${d.margenPct.toLocaleString('es-CL')}% sobre ventas` : undefined} icon="bi-percent" />, 'm'),
           col(<KpiCard label="Por cobrar" value={formatCLP(d.porCobrar)} hint={`${formatCLP(d.porCobrarVencido)} vencido`} icon="bi-wallet2" variant="warning" />, 'c'),
         ]}
         {can('compras:ver') && [
@@ -30,7 +30,7 @@ export default function DashboardPage() {
           col(<KpiCard label="Por pagar" value={formatCLP(d.porPagar)} icon="bi-credit-card" variant="warning" />, 'p'),
         ]}
         {can('inventario:ver') && col(<KpiCard label="Bajo stock mínimo" value={`${d.bajoMinimo} productos`} hint={`${d.sobrestock} en sobrestock`} icon="bi-exclamation-triangle" variant="danger" />, 'i')}
-        {can('documentos:ver') && col(<KpiCard label="RCV conciliado" value={`${d.rcvConciliados} de ${d.rcvTotal}`} hint="período 2026-10" icon="bi-patch-check" variant="success" />, 'r')}
+        {can('documentos:ver') && col(<KpiCard label="RCV conciliado" value={`${d.rcvConciliados} de ${d.rcvTotal}`} hint={d.periodoRcv ? `período ${d.periodoRcv}` : undefined} icon="bi-patch-check" variant="success" />, 'r')}
       </Row>
       <Row className="g-3">
         {can('ventas:ver') && (

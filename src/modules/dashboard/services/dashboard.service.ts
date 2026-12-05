@@ -1,8 +1,7 @@
-import { api, request } from '../../../services/api';
-import { dashboard } from '../../../services/mock/db';
+import { api } from '../../../services/api';
 import type { DashboardData } from '../types/dashboard.types';
 
 export const dashboardService = {
   // GET /dashboard
-  get: () => request(() => dashboard, () => api.get<DashboardData>('/dashboard')),
+  get: async () => (await api.get<DashboardData>('/dashboard')).data,
 };

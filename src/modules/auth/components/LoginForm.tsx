@@ -3,8 +3,6 @@ import { Alert, Button, Form, InputGroup } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { USE_MOCK } from '../../../services/api';
-import { DEMO_ACCOUNTS } from '../../../services/mock/db';
 
 const schema = z.object({
   email: z.string().min(1, 'Ingresa tu correo').email('Correo inválido'),
@@ -16,7 +14,7 @@ interface Props { onSubmit: (v: LoginValues) => Promise<void>; error: string | n
 
 export default function LoginForm({ onSubmit, error }: Props) {
   const [show, setShow] = useState(false);
-  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } =
+  const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<LoginValues>({ resolver: zodResolver(schema) });
 
   return (
@@ -51,20 +49,6 @@ export default function LoginForm({ onSubmit, error }: Props) {
         ¿Problemas para ingresar? Estamos disponibles para ayudarte.
       </p>
 
-      {/* Solo en modo demo (VITE_USE_MOCK=true). Desaparece al conectar el backend. */}
-      {USE_MOCK && (
-        <div className="mt-4 pt-3 border-top">
-          <small className="text-muted d-block mb-2">Modo demo (clave: demo1234). Entrar como:</small>
-          <div className="d-flex flex-wrap gap-2">
-            {DEMO_ACCOUNTS.map((a) => (
-              <Button key={a.email} size="sm" variant="outline-secondary"
-                onClick={() => { setValue('email', a.email); setValue('password', 'demo1234'); }}>
-                {a.rolNombre}
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
     </Form>
   );
 }

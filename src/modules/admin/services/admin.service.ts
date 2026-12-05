@@ -1,19 +1,17 @@
-import { api, request } from '../../../services/api';
-import { bitacora, parametros, rolesPermisos, usuarios } from '../../../services/mock/db';
+import { api } from '../../../services/api';
 import type { BitacoraItem, NuevoUsuario, ParametroEmpresa, RolPermisos, UsuarioAdmin } from '../types/admin.types';
 
 export const adminService = {
-  getUsuarios: () => request(() => usuarios, () => api.get<UsuarioAdmin[]>('/usuarios')),
+  getUsuarios: async () => (await api.get<UsuarioAdmin[]>('/usuarios')).data,
   // POST /usuarios
-  createUsuario: (body: NuevoUsuario) => request(() => ({ id: 99 }), () => api.post<{ id: number }>('/usuarios', body)),
-  // PATCH /usuarios/:id  { activo }
-  setActivo: (id: number, activo: boolean) =>
-    request(() => ({ ok: true }), () => api.patch<{ ok: boolean }>(`/usuarios/${id}`, { activo })),
+  createUsuario: async (body: NuevoUsuario) => (await api.post<{ id: number }>('/usuarios', body)).data,
+  // PATCH /usuarios/:id { activo }
+  setActivo: async (id: number, activo: boolean) => (await api.patch<{ ok: boolean }>(`/usuarios/${id}`, { activo })).data,
   // POST /usuarios/:id/desbloquear
-  desbloquear: (id: number) => request(() => ({ ok: true }), () => api.post<{ ok: boolean }>(`/usuarios/${id}/desbloquear`)),
-  getRolesPermisos: () => request(() => rolesPermisos, () => api.get<RolPermisos[]>('/roles-permisos')),
-  getBitacora: () => request(() => bitacora, () => api.get<BitacoraItem[]>('/bitacora')),
-  getParametros: () => request(() => parametros, () => api.get<ParametroEmpresa[]>('/parametros')),
-  // PUT /parametros  [{clave, valor}]
-  saveParametros: (body: ParametroEmpresa[]) => request(() => ({ ok: true }), () => api.put<{ ok: boolean }>('/parametros', body)),
+  desbloquear: async (id: number) => (await api.post<{ ok: boolean }>(`/usuarios/${id}/desbloquear`)).data,
+  getRolesPermisos: async () => (await api.get<RolPermisos[]>('/roles-permisos')).data,
+  getBitacora: async () => (await api.get<BitacoraItem[]>('/bitacora')).data,
+  getParametros: async () => (await api.get<ParametroEmpresa[]>('/parametros')).data,
+  // PUT /parametros [{clave, valor}]
+  saveParametros: async (body: ParametroEmpresa[]) => (await api.put<{ ok: boolean }>('/parametros', body)).data,
 };
