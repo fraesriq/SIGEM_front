@@ -5,3 +5,7 @@ node_modules
 
 # Caché de compilación de TypeScript
 *.tsbuildinfo
+dist/
+coverage/
+*.log
+.DS_Store
