@@ -54,7 +54,7 @@ function FormularioCompra() {
       const result = await purchasesService.confirmarCompra(body);
       sessionStorage.removeItem(key); setEnviada(null); setProveedor(''); setFilas([lineaVacia()]);
       toast(`Compra ${result.numero} registrada: ${moneda.format(result.total)}`);
-      await Promise.all(['compras', 'products', 'conteo', 'kardex', 'por-pagar', 'ordenes', 'bitacora', 'dashboard'].map(k => qc.invalidateQueries({ queryKey: [k] })));
+      await Promise.all(['compras', 'products', 'conteo', 'kardex', 'por-pagar', 'ordenes', 'bitacora', 'dashboard', 'alerts'].map(k => qc.invalidateQueries({ queryKey: [k] })));
     } catch (e) {
       if (axios.isAxiosError(e) && e.response && e.response.status >= 400 && e.response.status < 500) {
         sessionStorage.removeItem(key); setEnviada(null);

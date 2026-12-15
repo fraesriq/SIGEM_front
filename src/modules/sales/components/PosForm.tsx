@@ -68,7 +68,7 @@ export default function PosForm() {
     onSuccess: (sale) => {
       setCart({}); setPaid(''); setFolio(''); setQ('');
       toast(`Venta registrada. Cobrado: ${formatCLP(sale.montoCobrado)}${sale.vuelto !== null ? ` · Vuelto: ${formatCLP(sale.vuelto)}` : ''}`);
-      for (const key of ['products', 'conteo', 'kardex', 'dashboard', 'bitacora', 'resumen-cobros']) qc.invalidateQueries({ queryKey: [key] });
+      for (const key of ['products', 'conteo', 'kardex', 'dashboard', 'bitacora', 'resumen-cobros', 'alerts']) qc.invalidateQueries({ queryKey: [key] });
       scanRef.current?.focus();
     },
     onError: (e) => { toast(getErrorMessage(e), 'danger'); void calculo.refetch(); },

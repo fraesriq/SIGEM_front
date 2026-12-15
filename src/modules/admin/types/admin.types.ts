@@ -13,3 +13,4 @@ export interface NuevoUsuario { nombre: string; email: string; rol: RolCodigo; p
 export interface RolPermisos { rol: RolCodigo; nombre: string; permisos: Permiso[] }
 export interface BitacoraItem { id: number; fecha: string; usuario: string; accion: string; entidad: string; ip: string; detalle: string }
 export interface ParametroEmpresa { clave: string; valor: string; descripcion: string }
+export interface ConfiguracionNegocio { razonSocial:string; nombreFantasia:string; direccion:string; diasAlertaVencimiento:number }

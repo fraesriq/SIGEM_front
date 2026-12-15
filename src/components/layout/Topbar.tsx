@@ -4,7 +4,7 @@ import { useAuth } from '../../modules/auth/hooks/useAuth';
 import { useAlerts } from '../../modules/alerts/hooks/useAlerts';
 
 export default function Topbar({ onMenu }: { onMenu: () => void }) {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const { data: alerts } = useAlerts();
   const pendientes = alerts?.filter((a) => !a.leida).length ?? 0;
   return (
@@ -16,10 +16,10 @@ export default function Topbar({ onMenu }: { onMenu: () => void }) {
       <div className="ms-auto d-flex align-items-center gap-2">
         <span className="text-muted d-none d-md-inline">{user?.nombre}</span>
         <Badge bg="primary">{user?.rolNombre}</Badge>
-        <Link to="/alertas" className="btn btn-outline-secondary btn-sm position-relative" aria-label={`Alertas pendientes: ${pendientes}`}>
+        {can('inventario:ver') && <Link to="/alertas" className="btn btn-outline-secondary btn-sm position-relative" aria-label={`Alertas vigentes: ${pendientes}`}>
           <i className="bi bi-bell" />
           {pendientes > 0 && <Badge bg="danger" pill className="ms-1">{pendientes}</Badge>}
-        </Link>
+        </Link>}
         <Button variant="outline-secondary" size="sm" onClick={logout}><i className="bi bi-box-arrow-right me-1" />Salir</Button>
       </div>
     </header>

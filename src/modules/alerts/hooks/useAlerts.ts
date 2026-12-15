@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { alertsService } from '../services/alerts.service';
+import { useAuth } from '../../auth/hooks/useAuth';
 
 // refetchInterval: refresca la campana sin recargar la página
-export const useAlerts = () => useQuery({ queryKey: ['alerts'], queryFn: alertsService.getAll, refetchInterval: 60000 });
+export const useAlerts = () => {
+  const {can,user}=useAuth();
+  return useQuery({queryKey:['alerts',user?.id],queryFn:alertsService.getAll,enabled:can('inventario:ver'),refetchInterval:60000});
+};

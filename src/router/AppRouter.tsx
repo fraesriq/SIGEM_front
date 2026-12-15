@@ -25,7 +25,7 @@ export default function AppRouter() {
           <Route element={<ProtectedRoute permiso="documentos:ver" />}><Route path="documentos" element={<DocumentsPage />} /></Route>
           <Route element={<ProtectedRoute permiso="reportes:ver" />}><Route path="reportes" element={<ReportsPage />} /></Route>
           <Route element={<ProtectedRoute permiso="usuarios:ver" />}><Route path="admin" element={<AdminPage />} /></Route>
-          <Route path="alertas" element={<AlertsPage />} />
+          <Route element={<ProtectedRoute permiso="inventario:ver" />}><Route path="alertas" element={<AlertsPage />} /></Route>
           <Route path="sin-acceso" element={<NoAccessPage />} />
         </Route>
       </Route>

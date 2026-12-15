@@ -1,5 +1,5 @@
 import { api } from '../../../services/api';
-import type { BitacoraItem, NuevoUsuario, ParametroEmpresa, RolPermisos, UsuarioAdmin } from '../types/admin.types';
+import type { BitacoraItem, ConfiguracionNegocio, NuevoUsuario, ParametroEmpresa, RolPermisos, UsuarioAdmin } from '../types/admin.types';
 
 export const adminService = {
   getUsuarios: async () => (await api.get<UsuarioAdmin[]>('/usuarios')).data,
@@ -14,6 +14,6 @@ export const adminService = {
   getRolesPermisos: async () => (await api.get<RolPermisos[]>('/roles-permisos')).data,
   getBitacora: async () => (await api.get<BitacoraItem[]>('/bitacora')).data,
   getParametros: async () => (await api.get<ParametroEmpresa[]>('/parametros')).data,
-  // PUT /parametros [{clave, valor}]
-  saveParametros: async (body: ParametroEmpresa[]) => (await api.put<{ ok: boolean }>('/parametros', body)).data,
+  getConfiguracion: async () => (await api.get<ConfiguracionNegocio>('/configuracion-negocio')).data,
+  guardarConfiguracion: async (body: ConfiguracionNegocio) => (await api.put<ConfiguracionNegocio>('/configuracion-negocio', body)).data,
 };

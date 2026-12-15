@@ -37,6 +37,13 @@ export interface RecepcionPendiente { ordenCompraId: number; numero: string; pro
 export interface NuevaRecepcion { ordenCompraId: number; lineas: { productoId: number; cantidad: number }[] }
 export interface CuentaPorPagar {
   id: number;
+  proveedorId: number;
+  ordenCompraId: number|null;
+  fechaPago: string|null;
+  responsable: string|null;
+  pagadaEnOrigen: boolean;
+  sinImporte?: boolean;
+  cierreSinImporte?: {fecha:string;responsable:string|null};
   proveedor: string;
   documento: string;
   vence: string;

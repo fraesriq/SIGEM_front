@@ -18,7 +18,6 @@ export const purchasesService = {
   // POST /recepciones -> suma stock, crea kardex y actualiza lo recibido de la OC
   confirmarRecepcion: async (body: NuevaRecepcion) => (await api.post<{ ok: boolean }>('/recepciones', body)).data,
   getPorPagar: async () => (await api.get<CuentaPorPagar[]>('/cuentas-por-pagar')).data,
-  // POST /cuentas-por-pagar/:id/pagos { monto, medioPago }
-  registrarPago: async (id: number, body: { monto: number; medioPago: string }) =>
-    (await api.post<{ ok: boolean }>(`/cuentas-por-pagar/${id}/pagos`, body)).data,
+  liquidar: async (id: number, medioPago?: string) =>
+    (await api.post<{estado:'PAGADA'; saldo:number}>(`/cuentas-por-pagar/${id}/pago`, medioPago ? {medioPago} : {})).data,
 };

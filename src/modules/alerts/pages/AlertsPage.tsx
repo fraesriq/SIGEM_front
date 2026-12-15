@@ -1,29 +1,25 @@
-import { Button, Card } from 'react-bootstrap';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Alert, Button, Card, Spinner } from 'react-bootstrap';
 import PageHeader from '../../../components/ui/PageHeader';
 import StatusBadge from '../../../components/ui/StatusBadge';
-import { alertsService } from '../services/alerts.service';
+import { getErrorMessage } from '../../../services/api';
 import { useAlerts } from '../hooks/useAlerts';
 
 export default function AlertsPage() {
-  const qc = useQueryClient();
-  const { data: alerts = [] } = useAlerts();
-  const marcar = useMutation({
-    mutationFn: alertsService.marcarLeida,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['alerts'] }),
-  });
+  const { data: alerts = [], isLoading,isFetching,error,refetch } = useAlerts();
   const pendientes = alerts.filter((a) => !a.leida);
   return (
     <>
-      <PageHeader title="Alertas" subtitle="Stock, vencimientos, plazos tributarios y cuentas vencidas" />
+      <PageHeader title="Alertas" subtitle="Existencias bajo el mínimo y lotes con saldo próximos a vencer o vencidos" />
+      <Button variant="outline-secondary" className="mb-3" disabled={isFetching} onClick={()=>refetch()}>Actualizar alertas</Button>
+      {error && <Alert variant="danger">{getErrorMessage(error)}</Alert>}
       <Card className="shadow-sm"><Card.Body>
         {pendientes.map((a) => (
           <div key={a.id} className="d-flex gap-2 align-items-center py-2 border-bottom">
             <StatusBadge value={a.tipo} /><span>{a.mensaje}</span>
-            <Button size="sm" variant="outline-secondary" className="ms-auto" onClick={() => marcar.mutate(a.id)}>Marcar leída</Button>
           </div>
         ))}
-        {!pendientes.length && <p className="text-muted mb-0">No hay alertas pendientes 🎉</p>}
+        {isLoading && <Spinner animation="border" role="status"/>}
+        {!isLoading && !error && !pendientes.length && <p className="text-muted mb-0">No hay alertas de inventario vigentes.</p>}
       </Card.Body></Card>
     </>
   );

@@ -11,7 +11,7 @@ export const navItems: NavItem[] = [
   { label: 'Documentos y RCV', to: '/documentos', icon: 'bi-receipt', permiso: 'documentos:ver' },
   { label: 'Reportes', to: '/reportes', icon: 'bi-graph-up', permiso: 'reportes:ver' },
   { label: 'Administración', to: '/admin', icon: 'bi-gear', permiso: 'usuarios:ver' },
-  { label: 'Alertas', to: '/alertas', icon: 'bi-bell' },
+  { label: 'Alertas', to: '/alertas', icon: 'bi-bell', permiso:'inventario:ver' },
 ];
 
 /** Pantalla de inicio después del login, según el rol. */
