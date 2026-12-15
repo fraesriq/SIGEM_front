@@ -4,6 +4,8 @@ export interface Producto {
   codigoBarras?: string;
   nombre: string;
   categoria: string;
+  categoriaId: number | null;
+  controlaVencimiento: boolean;
   unidad: string;
   costoPromedio: number;
   precioVenta: number;
@@ -13,6 +15,8 @@ export interface Producto {
   vencimiento?: string; // AAAA-MM-DD
   activo: boolean;
 }
+export interface Categoria { id: number; nombre: string }
+export type ProductoInput = Pick<Producto, 'codigo' | 'nombre' | 'categoriaId' | 'unidad' | 'costoPromedio' | 'precioVenta' | 'stockMinimo' | 'controlaVencimiento'>;
 export type SituacionStock = 'BAJO_MINIMO' | 'NORMAL' | 'SOBRESTOCK';
 export type TipoMovimiento =
   | 'ENTRADA_COMPRA' | 'SALIDA_VENTA' | 'AJUSTE_POSITIVO' | 'AJUSTE_NEGATIVO'

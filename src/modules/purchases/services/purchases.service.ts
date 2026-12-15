@@ -1,7 +1,14 @@
 import { api } from '../../../services/api';
-import type { CuentaPorPagar, NuevaRecepcion, OrdenCompra, RecepcionPendiente } from '../types/purchases.types';
+import type { CuentaPorPagar, NuevaRecepcion, OrdenCompra, Proveedor, ProveedorInput, RecepcionPendiente } from '../types/purchases.types';
+
+const supplierFields = ({ rut, razonSocial, contactoNombre, email, telefono, direccion }: ProveedorInput) =>
+  ({ rut, razonSocial, contactoNombre, email, telefono, direccion });
 
 export const purchasesService = {
+  getProveedores: async () => (await api.get<Proveedor[]>('/proveedores')).data,
+  createProveedor: async (value: ProveedorInput) => (await api.post<{ id: number }>('/proveedores', supplierFields(value))).data,
+  updateProveedor: async (id: number, value: ProveedorInput) =>
+    (await api.patch<{ ok: boolean }>(`/proveedores/${id}`, supplierFields(value))).data,
   getOrdenes: async () => (await api.get<OrdenCompra[]>('/ordenes-compra')).data,
   // GET /ordenes-compra/pendiente-recepcion -> la OC a recibir con sus líneas
   getRecepcionPendiente: async () => (await api.get<RecepcionPendiente>('/ordenes-compra/pendiente-recepcion')).data,

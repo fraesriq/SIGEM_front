@@ -1,3 +1,13 @@
+export interface ProveedorInput {
+  rut: string;
+  razonSocial: string;
+  contactoNombre: string | null;
+  email: string | null;
+  telefono: string | null;
+  direccion: string | null;
+}
+export interface Proveedor extends ProveedorInput { id: number }
+
 export interface OrdenCompra {
   id: number;
   numero: string;
