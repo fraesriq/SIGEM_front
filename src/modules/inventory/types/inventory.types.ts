@@ -35,5 +35,11 @@ export interface ConteoLinea {
   productoId: number;
   producto: string;
   cantidadSistema: number;
-  cantidadContada?: number;
+  version: string;
+  ajustable?: false;
+  controlaVencimiento: boolean;
+}
+export interface Ajuste {
+  productoId: number; cantidadSistema: number; version: string; cantidadContada: number; motivo: string;
+  lote?: { codigo: string; vencimiento: string };
 }

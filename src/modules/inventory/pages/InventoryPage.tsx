@@ -10,7 +10,7 @@ export default function InventoryPage() {
   const { can } = useAuth();
   return (
     <>
-      <PageHeader title="Inventario y bodegas" subtitle="Productos, kardex y conteos físicos" />
+      <PageHeader title="Inventario" subtitle="Productos, kardex y conteos físicos" />
       {!can('inventario:editar') && <ReadOnlyNotice />}
       <Tabs defaultActiveKey="productos" className="mb-3">
         <Tab eventKey="productos" title="Productos"><ProductTable /></Tab>

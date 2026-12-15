@@ -1,3 +1,12 @@
+export type CondicionPago = 'PAGADA' | 'PENDIENTE';
+export interface LineaCompra { productoId: number; cantidad: number; costoUnitario: number; lote?: { codigo: string; vencimiento: string } }
+export interface NuevaCompra { confirmacionId: string; proveedorId: number; condicionPago: CondicionPago; lineas: LineaCompra[] }
+export interface Compra {
+  id: number; numero: number | string; fecha: string; proveedor: string; condicionPago: CondicionPago;
+  totalNeto: number; totalIva: number; total: number;
+  lineas: (LineaCompra & { producto: string })[];
+}
+
 export interface ProveedorInput {
   rut: string;
   razonSocial: string;

@@ -68,7 +68,7 @@ export default function PosForm() {
     }),
     onSuccess: () => {
       setCart({}); setPaid(''); setFolio(''); setClienteId(''); setFormaPago('CONTADO'); setMore(false); setQ('');
-      qc.invalidateQueries({ queryKey: ['products'] });
+      for (const key of ['products', 'conteo', 'kardex']) qc.invalidateQueries({ queryKey: [key] });
       scanRef.current?.focus();
     },
     onError: (e) => toast(getErrorMessage(e), 'danger'),
