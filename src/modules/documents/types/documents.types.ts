@@ -10,7 +10,8 @@ export interface DocumentoTributario {
 export interface ErrorImportacion { linea: number | null; codigo: string; mensaje: string }
 export interface ResultadoImportacion {
   archivo: string; total: number; ok: number; error: number; errores: ErrorImportacion[];
-  estado: 'IMPORTADO' | 'DUPLICADO' | 'RECHAZADO';
+  estado: 'IMPORTADO' | 'DUPLICADO' | 'RECHAZADO' | 'PARCIAL';
+  repetidos?: number; noComparables?: number;
 }
 export interface DetalleDocumento {
   id: number; tipo: number; folio: string; origen: 'COMPRA' | 'VENTA'; rutEmisor: string; rutReceptor: string;
@@ -31,4 +32,10 @@ export interface Conciliacion {
   periodo: string; // AAAA-MM
   resumen: { conciliados: number; diferencia: number; sinDocumento: number; pendientes: number };
   registros: RcvRegistro[];
+}
+export interface ComparacionRcv {
+  periodo: string;
+  resumen: { coincidentes: number; diferencias: number; sinXml: number; sinRcv: number; noComparables: number };
+  registros: { libro: 'COMPRA'|'VENTA'; tipo: number; folio:string; rutContraparte:string;
+    estado:'COINCIDE'|'DIFERENCIA_MONTO'|'SIN_XML'|'SIN_RCV'|'NO_COMPARABLE'; montoRcv:string|null; montoXml:string|null }[];
 }

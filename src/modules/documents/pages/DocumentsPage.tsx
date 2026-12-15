@@ -3,7 +3,7 @@ import PageHeader from '../../../components/ui/PageHeader';
 import { useAuth } from '../../auth/hooks/useAuth';
 import DocumentRepository from '../components/DocumentRepository';
 import ImportWizard from '../components/ImportWizard';
-import Reconciliation from '../components/Reconciliation';
+import ComparacionRcv from '../components/ComparacionRcv';
 
 export default function DocumentsPage() {
   const { user } = useAuth();
@@ -13,7 +13,7 @@ export default function DocumentsPage() {
       <Tabs defaultActiveKey={user?.rol === 'CONTADOR' ? 'conciliacion' : 'repositorio'} className="mb-3">
         <Tab eventKey="repositorio" title="Repositorio"><DocumentRepository /></Tab>
         <Tab eventKey="importar" title="Importar"><ImportWizard /></Tab>
-        <Tab eventKey="conciliacion" title="Conciliación RCV"><Reconciliation /></Tab>
+        <Tab eventKey="conciliacion" title="Conciliación RCV"><ComparacionRcv /></Tab>
       </Tabs>
     </>
   );
