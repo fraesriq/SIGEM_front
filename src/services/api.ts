@@ -9,7 +9,7 @@ export const api = axios.create({
 // Adjunta el token a cada petición.
 api.interceptors.request.use((config) => {
   const token = sessionStorage.getItem('sigem_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
@@ -25,7 +25,9 @@ api.interceptors.response.use(
     return res;
   },
   (err) => {
-    if (err.response?.status === 401 && !err.config?.url?.endsWith('/auth/login')) {
+    const token = sessionStorage.getItem('sigem_token');
+    if (err.response?.status === 401 && token && err.config?.headers?.Authorization === `Bearer ${token}`
+      && !['/auth/login', '/auth/logout'].includes(err.config?.url)) {
       window.dispatchEvent(new Event('auth:logout'));
     }
     return Promise.reject(err);

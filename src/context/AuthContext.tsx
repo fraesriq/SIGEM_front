@@ -1,4 +1,5 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { authService } from '../modules/auth/services/auth.service';
 import type { AuthUser, LoginRequest, Permiso } from '../modules/auth/types/auth.types';
 
@@ -16,6 +17,7 @@ interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const cache = useQueryClient();
   // sessionStorage para que no se pierda al recargar en desarrollo.
   // El backend puede migrar a cookie httpOnly sin cambiar las pantallas.
   const [user, setUser] = useState<AuthUser | null>(() => {
@@ -27,8 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void authService.logout();
     sessionStorage.removeItem(KEY_USER);
     sessionStorage.removeItem(KEY_TOKEN);
+    cache.clear();
     setUser(null);
-  }, []);
+  }, [cache]);
 
   useEffect(() => {
     window.addEventListener('auth:logout', logout);
@@ -37,11 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (req: LoginRequest) => {
     const res = await authService.login(req);
+    cache.clear();
     sessionStorage.setItem(KEY_TOKEN, res.token);
     sessionStorage.setItem(KEY_USER, JSON.stringify(res.user));
     setUser(res.user);
     return res.user;
-  }, []);
+  }, [cache]);
 
   const can = useCallback((p: Permiso) => !!user?.permisos.includes(p), [user]);
   const value = useMemo(() => ({ user, login, logout, can }), [user, login, logout, can]);
