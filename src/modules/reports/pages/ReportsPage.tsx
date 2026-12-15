@@ -1,16 +1,20 @@
-import { Button, Card, Col, Row } from 'react-bootstrap';
+import { useState } from 'react';
+import { Button, Card, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import PageHeader from '../../../components/ui/PageHeader';
 import { useToast } from '../../../context/ToastContext';
 import { getErrorMessage } from '../../../services/api';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { reportsService } from '../services/reports.service';
 import type { FormatoReporte, ReporteDef } from '../types/reports.types';
+import ResumenCobros from '../components/ResumenCobros';
+import QuotesTable from '../../sales/components/QuotesTable';
+import ReceivablesTable from '../../sales/components/ReceivablesTable';
 
 const REPORTES: ReporteDef[] = [
-  { id: 'ventas-periodo', nombre: 'Ventas por período', descripcion: 'Totales por día, medio de pago y cliente', permiso: 'ventas:ver' },
+  { id: 'ventas-periodo', nombre: 'Ventas por período', descripcion: 'Totales comerciales del período', permiso: 'ventas:ver' },
   { id: 'margen-producto', nombre: 'Margen por producto', descripcion: 'Costo, precio y margen de cada producto', permiso: 'ventas:ver' },
   { id: 'compras-proveedor', nombre: 'Compras por proveedor', descripcion: 'Órdenes y montos por proveedor', permiso: 'compras:ver' },
-  { id: 'stock-valorizado', nombre: 'Stock valorizado', descripcion: 'Existencias por bodega a costo promedio', permiso: 'inventario:ver' },
+  { id: 'stock-valorizado', nombre: 'Stock valorizado', descripcion: 'Existencias a costo promedio', permiso: 'inventario:ver' },
   { id: 'por-vencer', nombre: 'Productos por vencer', descripcion: 'Lotes que vencen en los próximos días', permiso: 'inventario:ver' },
   { id: 'libro-contador', nombre: 'Libro para el contador', descripcion: 'Documentos y RCV del período', permiso: 'documentos:ver' },
 ];
@@ -18,12 +22,14 @@ const REPORTES: ReporteDef[] = [
 export default function ReportsPage() {
   const { can } = useAuth();
   const toast = useToast();
+  const [archivo, setArchivo] = useState(false);
   const descargar = async (id: string, f: FormatoReporte) => {
     try { toast('Generando reporte…', 'info'); await reportsService.download(id, f); } catch (e) { toast(getErrorMessage(e), 'danger'); }
   };
   return (
     <>
       <PageHeader title="Reportes exportables" subtitle="Solo ves los reportes de tu área" />
+      {can('ventas:ver') && <ResumenCobros />}
       <Row className="g-3">
         {REPORTES.filter((r) => can(r.permiso)).map((r) => (
           <Col key={r.id} md={6} xl={4}>
@@ -36,6 +42,13 @@ export default function ReportsPage() {
           </Col>
         ))}
       </Row>
+      {can('ventas:ver') && <div className="mt-4">
+        <Button variant="outline-secondary" aria-expanded={archivo} onClick={()=>setArchivo(!archivo)}>Archivo comercial de solo lectura</Button>
+        {archivo && <Tabs defaultActiveKey="cotizaciones" mountOnEnter className="my-3">
+          <Tab eventKey="cotizaciones" title="Cotizaciones históricas"><QuotesTable /></Tab>
+          <Tab eventKey="cartera" title="Cuentas por cobrar históricas"><ReceivablesTable /></Tab>
+        </Tabs>}
+      </div>}
     </>
   );
 }

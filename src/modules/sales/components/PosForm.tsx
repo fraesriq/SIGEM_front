@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Badge, Button, Card, Col, Collapse, Form, Row } from 'react-bootstrap';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Alert, Badge, Button, Card, Col, Form, Row } from 'react-bootstrap';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import DataTable from '../../../components/ui/DataTable';
 import { useToast } from '../../../context/ToastContext';
 import { useDebounce } from '../../../hooks/useDebounce';
@@ -8,16 +8,17 @@ import { getErrorMessage } from '../../../services/api';
 import { formatCLP } from '../../../utils/formatCLP';
 import { useProducts } from '../../inventory/hooks/useInventory'; // dependencia entre módulos: solo lectura
 import type { Producto } from '../../inventory/types/inventory.types';
-import { useClientes } from '../hooks/useSales';
 import { salesService } from '../services/sales.service';
+import { cantidadAlPulsar } from '../cantidades';
+import type { MedioPago, NuevaVenta } from '../types/sales.types';
 
-type Medio = 'EFECTIVO' | 'TARJETA' | 'TRANSFERENCIA';
-const MEDIOS: { id: Medio; label: string; icon: string }[] = [
+const MEDIOS: { id: MedioPago; label: string; icon: string }[] = [
   { id: 'EFECTIVO', label: 'Efectivo', icon: 'bi-cash-coin' },
   { id: 'TARJETA', label: 'Tarjeta', icon: 'bi-credit-card' },
   { id: 'TRANSFERENCIA', label: 'Transferencia', icon: 'bi-bank' },
 ];
 const BILLETES = [5000, 10000, 20000];
+const precioCLP = new Intl.NumberFormat('es-CL', {style:'currency',currency:'CLP',maximumFractionDigits:2});
 
 /**
  * Venta rápida:
@@ -30,57 +31,54 @@ export default function PosForm() {
   const qc = useQueryClient();
   const scanRef = useRef<HTMLInputElement>(null);
   const { data: productos = [], isLoading } = useProducts();
-  const { data: clientes = [] } = useClientes();
 
   const [q, setQ] = useState('');
   const dq = useDebounce(q, 200).toLowerCase();
-  const [cart, setCart] = useState<Record<number, number>>({});
-  const [medio, setMedio] = useState<Medio>('EFECTIVO');
+  const [cart, setCart] = useState<Record<number, string>>({});
+  const [medio, setMedio] = useState<MedioPago>('EFECTIVO');
   const [paid, setPaid] = useState('');
-  const [more, setMore] = useState(false);
-  const [clienteId, setClienteId] = useState('');
-  const [formaPago, setFormaPago] = useState<'CONTADO' | 'CREDITO'>('CONTADO');
   const [folio, setFolio] = useState('');
 
   const lista = productos.filter((p) => `${p.nombre}${p.codigo}${p.codigoBarras ?? ''}`.toLowerCase().includes(dq));
   const lineas = Object.entries(cart)
-    .map(([id, qty]) => ({ p: productos.find((x) => x.id === Number(id)), qty }))
+    .map(([id, value]) => ({ p: productos.find((x) => x.id === Number(id)), qty:Number(value) }))
     .filter((l): l is { p: Producto; qty: number } => !!l.p);
-  const total = lineas.reduce((s, l) => s + l.p.precioVenta * l.qty, 0);
+  const items = lineas.map(l=>({productoId:l.p.id,cantidad:l.qty}));
+  const cantidadesValidas = lineas.length > 0 && lineas.length === Object.keys(cart).length &&
+    lineas.every(l=>/^\d+(\.\d{1,3})?$/.test(cart[l.p.id]) && l.qty > 0 && l.qty <= l.p.stock && l.qty <= 100000);
+  const calculo = useQuery({queryKey:['pos-calculo',medio,items],enabled:cantidadesValidas,retry:false,
+    queryFn:()=>salesService.calcular({medioPago:medio,lineas:items})});
+  const importes = cantidadesValidas && !calculo.isFetching && !calculo.isError ? calculo.data : undefined;
   const unidades = lineas.reduce((s, l) => s + l.qty, 0);
-  const recibido = Number(paid || 0);
+  const recibido = Number(paid);
+  const efectivoValido = /^\d+$/.test(paid) && Number.isSafeInteger(recibido) && !!importes && recibido >= importes.montoCobrado;
 
   const add = (p: Producto, d = 1) => {
-    const n = (cart[p.id] ?? 0) + d;
-    if (n > p.stock) return toast(`Stock insuficiente de ${p.nombre} (${p.stock})`, 'warning');
+    const n = cantidadAlPulsar(cart[p.id] ?? '', d, p.stock);
+    if (n === null) return toast(`Stock insuficiente de ${p.nombre} (${p.stock})`, 'warning');
     setCart((c) => {
       const { [p.id]: _omit, ...rest } = c;
-      return n > 0 ? { ...rest, [p.id]: n } : rest;
+      return n ? { ...rest, [p.id]: n } : rest;
     });
     scanRef.current?.focus();
   };
 
   const venta = useMutation({
-    mutationFn: () => salesService.createSale({
-      clienteId: clienteId ? Number(clienteId) : undefined,
-      formaPago, medioPago: medio, folioExterno: folio || undefined,
-      lineas: lineas.map((l) => ({ productoId: l.p.id, cantidad: l.qty })),
-    }),
-    onSuccess: () => {
-      setCart({}); setPaid(''); setFolio(''); setClienteId(''); setFormaPago('CONTADO'); setMore(false); setQ('');
-      for (const key of ['products', 'conteo', 'kardex']) qc.invalidateQueries({ queryKey: [key] });
+    mutationFn: (body: NuevaVenta) => salesService.createSale(body),
+    onSuccess: (sale) => {
+      setCart({}); setPaid(''); setFolio(''); setQ('');
+      toast(`Venta registrada. Cobrado: ${formatCLP(sale.montoCobrado)}${sale.vuelto !== null ? ` · Vuelto: ${formatCLP(sale.vuelto)}` : ''}`);
+      for (const key of ['products', 'conteo', 'kardex', 'dashboard', 'bitacora', 'resumen-cobros']) qc.invalidateQueries({ queryKey: [key] });
       scanRef.current?.focus();
     },
-    onError: (e) => toast(getErrorMessage(e), 'danger'),
+    onError: (e) => { toast(getErrorMessage(e), 'danger'); void calculo.refetch(); },
   });
 
   const cobrar = () => {
-    if (!lineas.length) return toast('Agrega al menos un producto', 'warning');
-    if (medio === 'EFECTIVO' && recibido < total) return toast('El monto recibido no cubre el total', 'warning');
-    const aviso = medio === 'EFECTIVO'
-      ? `Venta registrada. Vuelto: ${formatCLP(recibido - total)}`
-      : 'Venta registrada: stock descontado y kardex actualizado';
-    venta.mutate(undefined, { onSuccess: () => toast(aviso) });
+    if (venta.isPending || !importes) return;
+    if (medio === 'EFECTIVO' && !efectivoValido) return toast('Ingresa efectivo suficiente para el monto a cobrar', 'warning');
+    venta.mutate({medioPago:medio,lineas:items,montoCobroEsperado:importes.montoCobrado,totalComercialEsperado:importes.totalComercial,
+      ...(medio === 'EFECTIVO' && {recibido}), ...(folio.trim() && {folioExterno:folio.trim()})});
   };
 
   const onScanKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -99,7 +97,7 @@ export default function PosForm() {
   };
 
   return (
-    <Row className="g-3">
+    <fieldset disabled={venta.isPending}><Row className="g-3">
       {/* Catálogo + campo de escaneo */}
       <Col lg={7}>
         <Card className="shadow-sm"><Card.Body>
@@ -109,7 +107,7 @@ export default function PosForm() {
           <DataTable loading={isLoading} data={lista} rowKey={(p) => p.id} columns={[
             { header: 'Producto', cell: (p) => p.nombre },
             { header: 'Stock', cell: (p) => p.stock },
-            { header: 'Precio', cell: (p) => formatCLP(p.precioVenta) },
+            { header: 'Precio', cell: (p) => precioCLP.format(p.precioVenta) },
             { header: '', cell: (p) => <Button size="sm" variant="outline-primary" aria-label={`Agregar ${p.nombre}`} onClick={() => add(p)}><i className="bi bi-plus-lg" /></Button> },
           ]} />
         </Card.Body></Card>
@@ -125,21 +123,25 @@ export default function PosForm() {
 
           <div className="mb-3">
             {lineas.length === 0 && <p className="text-muted mb-0 py-2">Escanea o agrega productos para comenzar.</p>}
-            {lineas.map(({ p, qty }) => (
+            {lineas.map(({ p }) => (
               <div key={p.id} className="d-flex align-items-center gap-2 py-2 border-top">
                 <span className="flex-grow-1 text-truncate">{p.nombre}</span>
                 <Button size="sm" variant="outline-secondary" aria-label={`Quitar una unidad de ${p.nombre}`} onClick={() => add(p, -1)}><i className="bi bi-dash" /></Button>
-                <strong style={{ minWidth: 20 }} className="text-center">{qty}</strong>
+                <Form.Control style={{width:90}} type="number" min="0.001" step="0.001" max={p.stock} aria-label={`Cantidad de ${p.nombre}`}
+                  value={cart[p.id]} onChange={e=>setCart({...cart,[p.id]:e.target.value})}/>
                 <Button size="sm" variant="outline-secondary" aria-label={`Agregar una unidad de ${p.nombre}`} onClick={() => add(p, 1)}><i className="bi bi-plus" /></Button>
-                <span className="text-end" style={{ minWidth: 80 }}>{formatCLP(p.precioVenta * qty)}</span>
+                <span className="text-end" style={{ minWidth: 80 }}>{precioCLP.format(p.precioVenta)} c/u</span>
               </div>
             ))}
           </div>
 
-          <div className="bg-light rounded p-3 d-flex justify-content-between align-items-baseline mb-3">
-            <span className="text-muted">Total</span>
-            <span className="display-6 fw-bold">{formatCLP(total)}</span>
+          <div className="bg-light rounded p-3 mb-3" aria-live="polite">
+            <div>Total comercial: <strong id="total-comercial">{importes ? formatCLP(importes.totalComercial) : '—'}</strong></div>
+            <div>Ajuste por redondeo: <strong id="ajuste-redondeo">{importes ? formatCLP(importes.ajusteRedondeo) : '—'}</strong></div>
+            <div>Monto a cobrar: <strong id="monto-cobro">{importes ? formatCLP(importes.montoCobrado) : '—'}</strong></div>
           </div>
+          {lineas.length > 0 && !cantidadesValidas && <Alert variant="warning">Revisa las cantidades y el stock disponible.</Alert>}
+          {calculo.error && <Alert variant="danger">{getErrorMessage(calculo.error)}</Alert>}
 
           <Row className="g-2 mb-3">
             {MEDIOS.map((m, i) => (
@@ -158,43 +160,27 @@ export default function PosForm() {
               <Form.Control id="paid" type="number" min={0} step={1} inputMode="numeric" value={paid}
                 onChange={(e) => setPaid(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && cobrar()} />
               <div className="d-flex flex-wrap gap-2 mt-2">
-                <Button size="sm" variant="outline-secondary" onClick={() => setPaid(String(total))}>Exacto</Button>
+                <Button size="sm" variant="outline-secondary" disabled={!importes} onClick={() => setPaid(String(importes?.montoCobrado))}>Exacto</Button>
                 {BILLETES.map((b) => (
                   <Button key={b} size="sm" variant="outline-secondary" onClick={() => setPaid(String(b))}>{formatCLP(b)}</Button>
                 ))}
               </div>
-              <div className={`fw-semibold mt-2 ${!paid ? 'text-muted' : recibido >= total ? 'text-success' : 'text-danger'}`}>
-                {!paid ? 'Ingresa el monto recibido' : recibido >= total ? `Vuelto: ${formatCLP(recibido - total)}` : `Falta: ${formatCLP(total - recibido)}`}
+              <div className="fw-semibold mt-2" aria-live="polite">
+                {!paid || !importes ? 'Ingresa el monto recibido' : efectivoValido ? `Vuelto: ${formatCLP(recibido - importes.montoCobrado)}` : 'Ingresa un monto entero suficiente'}
               </div>
             </div>
           )}
 
-          <Button variant="outline-secondary" size="sm" className="w-100 mb-2" onClick={() => setMore((m) => !m)} aria-expanded={more}>
-            Más opciones: cliente, crédito y folio
-          </Button>
-          <Collapse in={more}>
-            <div>
-              <div className="pt-2">
-                <Form.Group className="mb-2" controlId="cliente"><Form.Label>Cliente</Form.Label>
-                  <Form.Select value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-                    <option value="">Consumidor final</option>
-                    {clientes.map((c) => <option key={c.id} value={c.id}>{c.razonSocial}</option>)}
-                  </Form.Select></Form.Group>
-                <Form.Group className="mb-2" controlId="forma"><Form.Label>Forma de pago</Form.Label>
-                  <Form.Select value={formaPago} onChange={(e) => setFormaPago(e.target.value as 'CONTADO' | 'CREDITO')}>
-                    <option value="CONTADO">Contado</option><option value="CREDITO">Crédito</option></Form.Select></Form.Group>
-                <Form.Group className="mb-2" controlId="folio"><Form.Label>Folio del documento externo</Form.Label>
-                  <Form.Control value={folio} onChange={(e) => setFolio(e.target.value)} placeholder="Ej: 20331" />
-                  <Form.Text>El sistema no emite DTE: aquí solo se registra el folio emitido en otro sistema.</Form.Text></Form.Group>
-              </div>
-            </div>
-          </Collapse>
+          <Form.Group className="mb-2" controlId="folio"><Form.Label>Referencia tributaria externa (opcional)</Form.Label>
+            <Form.Control value={folio} maxLength={30} onChange={e=>setFolio(e.target.value)} />
+            <Form.Text>Registra el folio emitido fuera del sistema. El POS no emite documentos tributarios.</Form.Text>
+          </Form.Group>
 
-          <Button size="lg" className="w-100 mt-2 fw-semibold" onClick={cobrar} disabled={venta.isPending}>
+          <Button size="lg" className="w-100 mt-2 fw-semibold" onClick={cobrar} disabled={venta.isPending || !importes || (medio === 'EFECTIVO' && !efectivoValido)}>
             {venta.isPending ? 'Registrando…' : 'Cobrar'}
           </Button>
         </Card.Body></Card>
       </Col>
-    </Row>
+    </Row></fieldset>
   );
 }

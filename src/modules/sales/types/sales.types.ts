@@ -1,10 +1,17 @@
-export interface Cliente { id: number; razonSocial: string; rut?: string }
-export interface NuevaVenta {
-  clienteId?: number; // vacío = consumidor final
-  formaPago: 'CONTADO' | 'CREDITO';
-  medioPago: string;
-  folioExterno?: string; // folio del documento emitido en otro sistema (RF-18)
+export type MedioPago = 'EFECTIVO' | 'TARJETA' | 'TRANSFERENCIA';
+export interface Carrito {
+  medioPago: MedioPago;
   lineas: { productoId: number; cantidad: number }[];
+}
+export interface NuevaVenta extends Carrito {
+  folioExterno?: string;
+  recibido?: number;
+  montoCobroEsperado: number;
+  totalComercialEsperado: number;
+}
+export interface Importes { totalComercial: number; ajusteRedondeo: number; montoCobrado: number }
+export interface VentaRegistrada extends Importes {
+  id: number; numero: string; total: number; medioPago: MedioPago; recibido: number | null; vuelto: number | null;
 }
 export interface Cotizacion {
   id: number;

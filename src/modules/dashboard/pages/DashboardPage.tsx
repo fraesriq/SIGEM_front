@@ -21,9 +21,8 @@ export default function DashboardPage() {
       <PageHeader title="Panel" subtitle={`Resumen para el rol ${user?.rolNombre}`} />
       <Row className="g-3 mb-3">
         {can('ventas:ver') && [
-          col(<KpiCard label="Ventas de hoy" value={formatCLP(d.ventasHoy)} hint={d.ventasAyer ? `${d.ventasHoy >= d.ventasAyer ? '+' : ''}${Math.round(((d.ventasHoy - d.ventasAyer) / d.ventasAyer) * 100)}% vs ayer` : undefined} icon="bi-cash-coin" variant="success" />, 'v'),
+          col(<KpiCard label="Ventas de hoy · total comercial" value={formatCLP(d.ventasHoy)} hint={d.ventasAyer ? `${d.ventasHoy >= d.ventasAyer ? '+' : ''}${Math.round(((d.ventasHoy - d.ventasAyer) / d.ventasAyer) * 100)}% vs ayer` : undefined} icon="bi-cash-coin" variant="success" />, 'v'),
           col(<KpiCard label="Margen del mes" value={formatCLP(d.margenMes)} hint={d.margenPct !== undefined ? `${d.margenPct.toLocaleString('es-CL')}% sobre ventas` : undefined} icon="bi-percent" />, 'm'),
-          col(<KpiCard label="Por cobrar" value={formatCLP(d.porCobrar)} hint={`${formatCLP(d.porCobrarVencido)} vencido`} icon="bi-wallet2" variant="warning" />, 'c'),
         ]}
         {can('compras:ver') && [
           col(<KpiCard label="Compras del mes" value={formatCLP(d.comprasMes)} icon="bi-truck" />, 'co'),
