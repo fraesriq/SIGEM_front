@@ -1,0 +1,79 @@
+.executive-panel {
+  color: var(--ink);
+  container-type: inline-size;
+}
+.exec-filter,
+.exec-rcv .card-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+}
+.exec-filter .form-label { font-size: .8rem; margin-bottom: .25rem; }
+.exec-filter input, .exec-filter button { min-height: 44px; }
+.exec-kpis, .exec-analysis {
+  display: grid;
+  gap: var(--space);
+  margin-bottom: var(--space);
+}
+.exec-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.exec-kpis:empty, .exec-analysis:empty { display: none; }
+.exec-kpis .card-body { gap: .5rem; }
+.exec-kpis .card-body > div { min-width: 0; overflow-wrap: anywhere; }
+.exec-kpis .fs-4 { font-variant-numeric: tabular-nums; color: var(--ink); margin: .3rem 0; }
+.exec-kpis i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--radius);
+  font-size: 1.25rem !important;
+  background: color-mix(in srgb, currentColor 12%, var(--surface));
+}
+.exec-kicker {
+  color: var(--muted);
+  font-size: .73rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: .35rem;
+}
+.executive-panel h2 { font-size: 1.075rem; font-weight: 650; margin-bottom: .85rem; }
+.executive-panel h3 { font-size: .95rem; font-weight: 650; }
+.exec-analysis > * { min-width: 0; }
+.exec-today { color: var(--muted); font-size: .875rem; }
+.exec-today strong { color: var(--ink); margin-inline: .3rem; }
+.exec-empty {
+  min-height: 10.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .375rem;
+  padding: var(--space);
+  text-align: center;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.exec-empty i { color: var(--teal); font-size: 1.55rem; }
+.exec-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .875rem;
+}
+.exec-list dt { font-weight: 450; color: var(--muted); }
+.exec-list dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.exec-rcv .card-body { align-items: center; gap: 1rem; }
+.exec-rcv h2 { margin: 0; }
+.exec-rcv small { color: var(--muted); }
+@container (min-width: 44rem) {
+  .exec-analysis:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+}
+@container (min-width: 32rem) and (max-width: 55rem) {
+  .exec-kpis:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

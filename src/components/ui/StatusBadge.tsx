@@ -1,5 +1,3 @@
-import { Badge } from 'react-bootstrap';
-
 const VARIANT: Record<string, string> = {
   // verdes
   NORMAL: 'success', CONCILIADO: 'success', RECIBIDA: 'success', PAGADA: 'success', COBRADA: 'success',
@@ -20,5 +18,5 @@ const VARIANT: Record<string, string> = {
 export default function StatusBadge({ value }: { value: string }) {
   const v = VARIANT[value] ?? 'secondary';
   const label = value.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
-  return <Badge bg={v} text={v === 'warning' ? 'dark' : undefined}>{label}</Badge>;
+  return <span className={`status-chip status-${v}`}>{label}</span>;
 }

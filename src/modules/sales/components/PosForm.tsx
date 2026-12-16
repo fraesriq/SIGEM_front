@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Alert, Badge, Button, Card, Col, Form, Row } from 'react-bootstrap';
+import { Alert, Button, Card, Form } from 'react-bootstrap';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import DataTable from '../../../components/ui/DataTable';
 import { useToast } from '../../../context/ToastContext';
@@ -11,6 +11,7 @@ import type { Producto } from '../../inventory/types/inventory.types';
 import { salesService } from '../services/sales.service';
 import { cantidadAlPulsar } from '../cantidades';
 import type { MedioPago, NuevaVenta } from '../types/sales.types';
+import './pos.css';
 
 const MEDIOS: { id: MedioPago; label: string; icon: string }[] = [
   { id: 'EFECTIVO', label: 'Efectivo', icon: 'bi-cash-coin' },
@@ -97,45 +98,49 @@ export default function PosForm() {
   };
 
   return (
-    <fieldset disabled={venta.isPending}><Row className="g-3">
-      {/* Catálogo + campo de escaneo */}
-      <Col lg={7}>
-        <Card className="shadow-sm"><Card.Body>
-          <Form.Control ref={scanRef} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onScanKey}
-            placeholder="Buscar o escanear código de barras…" aria-label="Buscar producto o escanear código" autoComplete="off" />
-          <Form.Text className="d-block mb-3"><i className="bi bi-arrow-return-left me-1" />Enter agrega el producto; con el campo vacío, cobra la venta</Form.Text>
+    <fieldset className="pos-workspace" disabled={venta.isPending}><div className="pos-layout">
+        <Card as="section" aria-labelledby="pos-catalogo"><Card.Body>
+          <div className="pos-heading">
+            <i className="bi bi-grid" aria-hidden="true" />
+            <h2 id="pos-catalogo">Catálogo de productos</h2>
+          </div>
+          <Form.Label htmlFor="pos-search">Buscar producto o escanear código</Form.Label>
+          <div className="pos-search">
+            <i className="bi bi-search" aria-hidden="true" />
+            <Form.Control id="pos-search" ref={scanRef} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onScanKey}
+              placeholder="Nombre, código o código de barras…" aria-describedby="pos-scan-help" autoComplete="off" />
+          </div>
+          <Form.Text id="pos-scan-help" className="d-block mb-3"><kbd>Enter</kbd> agrega el producto; con el campo vacío, cobra la venta</Form.Text>
           <DataTable loading={isLoading} data={lista} rowKey={(p) => p.id} columns={[
-            { header: 'Producto', cell: (p) => p.nombre },
+            { header: 'Producto', cell: (p) => <><strong>{p.nombre}</strong><small className="pos-code">{p.codigo}</small></> },
             { header: 'Stock', cell: (p) => p.stock },
-            { header: 'Precio', cell: (p) => precioCLP.format(p.precioVenta) },
+            { header: 'Precio', className: 'pos-price', cell: (p) => precioCLP.format(p.precioVenta) },
             { header: '', cell: (p) => <Button size="sm" variant="outline-primary" aria-label={`Agregar ${p.nombre}`} onClick={() => add(p)}><i className="bi bi-plus-lg" /></Button> },
           ]} />
         </Card.Body></Card>
-      </Col>
-
-      {/* Venta actual */}
-      <Col lg={5}>
-        <Card className="shadow-sm"><Card.Body>
-          <div className="d-flex justify-content-between align-items-center mb-2">
-            <Card.Title className="h6 mb-0">Venta actual</Card.Title>
-            <Badge bg="secondary">{unidades} {unidades === 1 ? 'unidad' : 'unidades'}</Badge>
+        <Card as="section" aria-labelledby="pos-ticket"><Card.Body>
+          <div className="pos-heading">
+            <i className="bi bi-receipt" aria-hidden="true" />
+            <h2 id="pos-ticket">Venta actual</h2>
+            <span className="pos-count">{unidades} {unidades === 1 ? 'unidad' : 'unidades'}</span>
           </div>
 
           <div className="mb-3">
             {lineas.length === 0 && <p className="text-muted mb-0 py-2">Escanea o agrega productos para comenzar.</p>}
             {lineas.map(({ p }) => (
-              <div key={p.id} className="d-flex align-items-center gap-2 py-2 border-top">
-                <span className="flex-grow-1 text-truncate">{p.nombre}</span>
+               <div key={p.id} className="pos-line">
+                 <div><strong>{p.nombre}</strong><small className="pos-code">{precioCLP.format(p.precioVenta)} c/u</small></div>
+                 <div className="pos-quantity">
                 <Button size="sm" variant="outline-secondary" aria-label={`Quitar una unidad de ${p.nombre}`} onClick={() => add(p, -1)}><i className="bi bi-dash" /></Button>
-                <Form.Control style={{width:90}} type="number" min="0.001" step="0.001" max={p.stock} aria-label={`Cantidad de ${p.nombre}`}
+                 <Form.Control type="number" min="0.001" step="0.001" max={p.stock} aria-label={`Cantidad de ${p.nombre}`}
                   value={cart[p.id]} onChange={e=>setCart({...cart,[p.id]:e.target.value})}/>
                 <Button size="sm" variant="outline-secondary" aria-label={`Agregar una unidad de ${p.nombre}`} onClick={() => add(p, 1)}><i className="bi bi-plus" /></Button>
-                <span className="text-end" style={{ minWidth: 80 }}>{precioCLP.format(p.precioVenta)} c/u</span>
+                 </div>
               </div>
             ))}
           </div>
 
-          <div className="bg-light rounded p-3 mb-3" aria-live="polite">
+          <div className="pos-totals" aria-live="polite">
             <div>Total comercial: <strong id="total-comercial">{importes ? formatCLP(importes.totalComercial) : '—'}</strong></div>
             <div>Ajuste por redondeo: <strong id="ajuste-redondeo">{importes ? formatCLP(importes.ajusteRedondeo) : '—'}</strong></div>
             <div>Monto a cobrar: <strong id="monto-cobro">{importes ? formatCLP(importes.montoCobrado) : '—'}</strong></div>
@@ -143,16 +148,14 @@ export default function PosForm() {
           {lineas.length > 0 && !cantidadesValidas && <Alert variant="warning">Revisa las cantidades y el stock disponible.</Alert>}
           {calculo.error && <Alert variant="danger">{getErrorMessage(calculo.error)}</Alert>}
 
-          <Row className="g-2 mb-3">
-            {MEDIOS.map((m, i) => (
-              <Col xs={i === 2 ? 12 : 6} key={m.id}>
-                <Button className="w-100" variant={medio === m.id ? 'primary' : 'outline-secondary'} aria-pressed={medio === m.id}
+           <fieldset className="mb-3"><legend className="form-label">Medio de pago</legend>
+             <div className="pos-methods">{MEDIOS.map((m) => (
+                 <Button key={m.id} variant={medio === m.id ? 'primary' : 'outline-secondary'} aria-pressed={medio === m.id}
                   onClick={() => { setMedio(m.id); scanRef.current?.focus(); }}>
-                  <i className={`bi ${m.icon} me-2`} />{m.label}
+                   <i className={`bi ${m.icon}`} aria-hidden="true" />{m.label}
                 </Button>
-              </Col>
-            ))}
-          </Row>
+             ))}</div>
+           </fieldset>
 
           {medio === 'EFECTIVO' && (
             <div className="mb-3">
@@ -176,11 +179,10 @@ export default function PosForm() {
             <Form.Text>Registra el folio emitido fuera del sistema. El POS no emite documentos tributarios.</Form.Text>
           </Form.Group>
 
-          <Button size="lg" className="w-100 mt-2 fw-semibold" onClick={cobrar} disabled={venta.isPending || !importes || (medio === 'EFECTIVO' && !efectivoValido)}>
+          <Button size="lg" className="pos-charge w-100 mt-2 fw-semibold" onClick={cobrar} disabled={venta.isPending || !importes || (medio === 'EFECTIVO' && !efectivoValido)}>
             {venta.isPending ? 'Registrando…' : 'Cobrar'}
           </Button>
         </Card.Body></Card>
-      </Col>
-    </Row></fieldset>
+    </div></fieldset>
   );
 }

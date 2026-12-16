@@ -1,5 +1,24 @@
 :root {
-  --sidebar-bg: #0f2742;
-  --sidebar-link: #d5deeb;
-  --app-bg: #f4f6f9;
+  --sidebar-bg: #273b65;
+  --sidebar-link: #dce4f3;
+  --app-bg: #f2f4f8;
+  --ink: #253247;
+  --muted: #566579;
+  --line: #dce2eb;
+  --surface: #fff;
+  --accent: #395489;
+  --accent-dark: #293f69;
+  --teal: #08776e;
+  --tint: #eaf0fa;
+  --radius: .45rem;
+  --shadow: 0 2px 6px rgb(31 48 79 / 7%);
+  --space: 1rem;
+  --rail-width: 250px;
+  --bar-height: 68px;
+  --bs-body-font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-secondary-color: var(--muted);
+  --bs-link-color: var(--accent);
+  --bs-border-color: var(--line);
+  --bs-primary-rgb: 57,84,137;
 }

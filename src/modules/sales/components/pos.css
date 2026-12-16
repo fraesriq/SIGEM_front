@@ -1,0 +1,48 @@
+.pos-workspace { container-type: inline-size; min-width: 0; color: var(--ink); }
+.pos-workspace .pos-layout { display: grid; gap: 1rem; align-items: start; }
+.pos-workspace .card { min-width: 0; }
+.pos-workspace .pos-heading {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .65rem;
+  padding-bottom: .8rem; margin-bottom: .9rem; border-bottom: 1px solid var(--line);
+}
+.pos-workspace .pos-heading > i {
+  display: grid; place-items: center; width: 2.15rem; height: 2.15rem;
+  border-radius: var(--radius); color: var(--teal); background: var(--tint);
+}
+.pos-workspace .pos-heading h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.pos-workspace .pos-count {
+  margin-inline-start: auto; padding: .15rem .55rem; border-radius: 1rem;
+  color: var(--accent); background: var(--tint); font-size: .8rem; font-weight: 600;
+}
+.pos-workspace .pos-search { position: relative; }
+.pos-workspace .pos-search > i { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--teal); }
+.pos-workspace .pos-search input { padding-inline-start: 2.4rem; min-height: 44px; }
+.pos-workspace kbd { background: var(--tint); color: var(--ink); border: 1px solid var(--line); }
+.pos-workspace .table-responsive { max-height: 58vh; }
+.pos-workspace thead th { position: sticky; top: 0; }
+.pos-workspace .pos-code { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pos-workspace .pos-price, .pos-workspace thead th:nth-child(3) { text-align: right; }
+.pos-workspace .pos-price { font-weight: 700; white-space: nowrap; }
+.pos-workspace .pos-line {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .5rem; padding: .55rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.pos-workspace .pos-quantity { display: inline-flex; align-items: center; gap: .25rem; }
+.pos-workspace .pos-quantity input { width: 6.25rem; text-align: center; }
+.pos-workspace .pos-totals {
+  margin-bottom: 1rem; padding: .8rem 1rem; border-inline-start: 3px solid var(--teal);
+  border-radius: var(--radius); background: var(--tint); font-variant-numeric: tabular-nums;
+}
+.pos-workspace .pos-totals > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem; }
+.pos-workspace .pos-totals > div:last-child { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .5rem; font-weight: 700; }
+.pos-workspace #monto-cobro { font-size: 1.6rem; line-height: 1.2; color: var(--teal); }
+.pos-workspace .pos-methods { display: flex; gap: .4rem; flex-wrap: wrap; clear: both; }
+.pos-workspace .pos-methods .btn { flex: 1 0 auto; display: grid; justify-items: center; padding: .35rem .5rem; font-size: .84rem; }
+.pos-workspace .pos-charge { --bs-btn-bg: var(--teal); --bs-btn-border-color: var(--teal); --bs-btn-disabled-bg: var(--teal); --bs-btn-disabled-border-color: var(--teal); }
+@container (min-width: 54rem) {
+  .pos-workspace .pos-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  .pos-workspace .btn, .pos-workspace .form-control { min-height: 44px; }
+  .pos-workspace .btn-sm { min-width: 44px; }
+}
