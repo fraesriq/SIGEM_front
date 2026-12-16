@@ -101,7 +101,7 @@ function FormularioCompra() {
 export default function DirectPurchases() {
   const { can } = useAuth();
   const { data, error, isLoading } = useQuery({ queryKey:['compras'], queryFn:purchasesService.getCompras });
-  return <>{can('compras:crear') && <FormularioCompra/>}<h2 className="h5">Compras registradas</h2>
+  return <>{can('compras:crear') && can('inventario:ver') && <FormularioCompra/>}<h2 className="h5">Compras registradas</h2>
     {error && <Alert variant="danger">{getErrorMessage(error)}</Alert>}
     <DataTable data={data} loading={isLoading} rowKey={c=>c.id} columns={[
       {header:'N°',cell:c=>c.numero},{header:'Fecha',cell:c=>c.fecha},{header:'Proveedor',cell:c=>c.proveedor},

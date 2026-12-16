@@ -12,7 +12,7 @@ import UserForm, { type UserFormValues } from './UserForm';
 import type { UsuarioAdmin } from '../types/admin.types';
 
 export default function UsersTable() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
   const { data, isLoading, error } = useUsuarios();
@@ -20,14 +20,21 @@ export default function UsersTable() {
   const refresh = () => Promise.all(['usuarios', 'bitacora'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
   const deactivate = useMutation({
     mutationFn: (id: number) => adminService.setActivo(id, false),
-    onSuccess: async () => { toast('Cuenta desactivada'); await refresh(); },
+    onSuccess: async (_, id) => {
+      if (user?.id === id) window.dispatchEvent(new Event('auth:changed'));
+      toast('Cuenta desactivada'); await refresh();
+    },
     onError: (e) => toast(getErrorMessage(e), 'danger'),
   });
 
   const save = async (v: UserFormValues) => {
     try {
       if (form === 'new') { await adminService.createUsuario(v); toast('Usuario creado'); }
-      else if (form) { await adminService.updateUsuario(form.id, v); toast('Usuario actualizado'); }
+      else if (form) {
+        await adminService.updateUsuario(form.id, v);
+        if (user?.id === form.id) window.dispatchEvent(new Event('auth:changed'));
+        toast('Usuario actualizado');
+      }
       setForm(null);
       await refresh();
     }
