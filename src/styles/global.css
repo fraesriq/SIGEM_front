@@ -6,6 +6,8 @@ body { background: var(--app-bg); }
 .sidebar-link:hover { color: #fff; background: rgba(255,255,255,.08); }
 .sidebar-link.active { color: #fff; background: rgba(255,255,255,.16); font-weight: 600; }
 .app-main { flex: 1; min-width: 0; }
+.module-loading { color: var(--bs-secondary-color); animation: show-module-loading 0s 160ms backwards; }
+@keyframes show-module-loading { from { opacity: 0; } to { opacity: 1; } }
 .dropzone { border: 2px dashed #ced4da; border-radius: .6rem; padding: 2rem; text-align: center; cursor: pointer; background: #fff; }
 .dropzone:hover, .dropzone:focus-visible { border-color: #0d6efd; }
 .offcanvas.sidebar { color: #fff; }

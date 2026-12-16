@@ -5,11 +5,13 @@ import { authService } from '../modules/auth/services/auth.service';
 import type { AuthUser, LoginRequest, Permiso } from '../modules/auth/types/auth.types';
 import { canAccess, effectiveSession, initialView } from './effectiveSession';
 import { discardProtectedResponses, resetDeniedReads } from '../services/api';
+import { navItems, type NavItem } from '../router/navItems';
 
 const KEY_USER = 'sigem_user';
 const KEY_TOKEN = 'sigem_token';
 
 interface AuthContextValue {
+  shell: { name?: string; company?: string; role?: string; links: NavItem[] };
   user: AuthUser | null;
   pending: boolean;
   failed: boolean;
@@ -83,7 +85,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pending = !!sessionStorage.getItem(KEY_TOKEN) && view.key !== location.key;
   const user = pending ? null : view.user;
   const can = useCallback((p: Permiso) => canAccess(view, location.key, p), [view, location.key]);
-  const value = { user, login, logout, can, pending, failed: view.failed,
+  // Display labels and links only. Route guards and queries must use user/can.
+  const shell = { name: view.user?.nombre, company: view.user?.empresa, role: view.user?.rolNombre,
+    links: navItems.filter(item => !item.permiso || view.user?.permisos.includes(item.permiso)) };
+  const value = { shell, user, login, logout, can, pending, failed: view.failed,
     revision: view.revision, retry: () => check('change') };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
