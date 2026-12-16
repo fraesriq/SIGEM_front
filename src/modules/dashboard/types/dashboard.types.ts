@@ -1,4 +1,11 @@
 export interface DashboardData {
+  periodo:string;
+  ventasPeriodo:number;
+  comprasPeriodo:number;
+  margenPeriodo:number;
+  margenPctPeriodo:number;
+  lotesProximos:number;
+  lotesVencidos:number;
   ventasHoy: number;
   margenMes: number;
   porCobrar: number;

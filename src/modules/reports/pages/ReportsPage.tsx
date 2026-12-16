@@ -1,47 +1,36 @@
 import { useState } from 'react';
-import { Button, Card, Col, Row, Tab, Tabs } from 'react-bootstrap';
+import { Alert, Button, Card, Form, Tab, Tabs } from 'react-bootstrap';
 import PageHeader from '../../../components/ui/PageHeader';
-import { useToast } from '../../../context/ToastContext';
-import { getErrorMessage } from '../../../services/api';
 import { useAuth } from '../../auth/hooks/useAuth';
-import { reportsService } from '../services/reports.service';
-import type { FormatoReporte, ReporteDef } from '../types/reports.types';
+import TablaReporte from '../components/TablaReporte';
+import {hoyChile} from '../../../utils/fechaChile';
 import ResumenCobros from '../components/ResumenCobros';
 import QuotesTable from '../../sales/components/QuotesTable';
 import ReceivablesTable from '../../sales/components/ReceivablesTable';
 
-const REPORTES: ReporteDef[] = [
-  { id: 'ventas-periodo', nombre: 'Ventas por período', descripcion: 'Totales comerciales del período', permiso: 'ventas:ver' },
-  { id: 'margen-producto', nombre: 'Margen por producto', descripcion: 'Costo, precio y margen de cada producto', permiso: 'ventas:ver' },
-  { id: 'compras-proveedor', nombre: 'Compras por proveedor', descripcion: 'Órdenes y montos por proveedor', permiso: 'compras:ver' },
-  { id: 'stock-valorizado', nombre: 'Stock valorizado', descripcion: 'Existencias a costo promedio', permiso: 'inventario:ver' },
-  { id: 'por-vencer', nombre: 'Productos por vencer', descripcion: 'Lotes que vencen en los próximos días', permiso: 'inventario:ver' },
-  { id: 'libro-contador', nombre: 'Libro para el contador', descripcion: 'Documentos y RCV del período', permiso: 'documentos:ver' },
-];
+const fuentes=['ventas','compras','inventario'] as const;
 
 export default function ReportsPage() {
   const { can } = useAuth();
-  const toast = useToast();
+  const disponibles=fuentes.filter(id=>can(`${id}:ver`));
+  const [seleccion,setSeleccion]=useState<string>('');
+  const fuente=disponibles.find(id=>id===seleccion)??disponibles[0];
+  const [desde,setDesde]=useState(hoyChile),[hasta,setHasta]=useState(hoyChile);
+  const actual=fuente==='inventario';
   const [archivo, setArchivo] = useState(false);
-  const descargar = async (id: string, f: FormatoReporte) => {
-    try { toast('Generando reporte…', 'info'); await reportsService.download(id, f); } catch (e) { toast(getErrorMessage(e), 'danger'); }
-  };
   return (
     <>
       <PageHeader title="Reportes exportables" subtitle="Solo ves los reportes de tu área" />
+      {fuente ? <Card className="shadow-sm mb-4"><Card.Body>
+        <div className="d-flex flex-wrap gap-3"><Form.Group controlId="reporte-fuente"><Form.Label>Reporte</Form.Label>
+          <Form.Select value={fuente} onChange={e=>setSeleccion(e.target.value)}>{disponibles.map(id=><option key={id} value={id}>{id==='ventas'?'Ventas':id==='compras'?'Compras':'Inventario actual'}</option>)}</Form.Select></Form.Group>
+          {!actual && <><Form.Group controlId="reporte-desde"><Form.Label>Desde</Form.Label><Form.Control type="date" value={desde} onChange={e=>setDesde(e.target.value)}/></Form.Group>
+          <Form.Group controlId="reporte-hasta"><Form.Label>Hasta</Form.Label><Form.Control type="date" min={desde} value={hasta} onChange={e=>setHasta(e.target.value)}/></Form.Group></>}
+        </div>
+        <p className="text-muted mt-3">{actual?'Existencias vigentes por producto y unidad de medida.':'Movimientos del rango seleccionado, con ambas fechas incluidas.'}</p>
+        {actual || (desde && hasta && desde<=hasta) ? <TablaReporte key={fuente} fuente={fuente} filtros={actual?{}:{desde,hasta}}/>:<Alert variant="warning">Indica un rango de fechas válido.</Alert>}
+      </Card.Body></Card>:<p>No tienes reportes operativos habilitados.</p>}
       {can('ventas:ver') && <ResumenCobros />}
-      <Row className="g-3">
-        {REPORTES.filter((r) => can(r.permiso)).map((r) => (
-          <Col key={r.id} md={6} xl={4}>
-            <Card className="h-100 shadow-sm"><Card.Body>
-              <Card.Title className="h6">{r.nombre}</Card.Title>
-              <p className="text-muted">{r.descripcion}</p>
-              <Button size="sm" variant="outline-success" className="me-2" onClick={() => descargar(r.id, 'xlsx')}><i className="bi bi-file-earmark-excel me-1" />Excel</Button>
-              <Button size="sm" variant="outline-danger" onClick={() => descargar(r.id, 'pdf')}><i className="bi bi-file-earmark-pdf me-1" />PDF</Button>
-            </Card.Body></Card>
-          </Col>
-        ))}
-      </Row>
       {can('ventas:ver') && <div className="mt-4">
         <Button variant="outline-secondary" aria-expanded={archivo} onClick={()=>setArchivo(!archivo)}>Archivo comercial de solo lectura</Button>
         {archivo && <Tabs defaultActiveKey="cotizaciones" mountOnEnter className="my-3">
